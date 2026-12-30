@@ -110,6 +110,9 @@ jobs:
           # line in this CI checkout only (never committed). pg_trgm ships with postgres:16.
           sed -i '/CREATE EXTENSION IF NOT EXISTS "prisma_postgres"/d' prisma/migrations/*/migration.sql
           pnpm exec prisma migrate deploy
+          # The generated client (generated/prisma) is git-ignored, and the seed scripts import it,
+          # so it must exist before seeding. (`pnpm build` also generates it, but that runs later.)
+          pnpm exec prisma generate
           pnpm seed
           pnpm seed:admins
 
