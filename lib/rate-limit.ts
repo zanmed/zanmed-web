@@ -1,5 +1,5 @@
 import { Ratelimit } from "@upstash/ratelimit";
-import { redis } from "@/lib/redis";
+import { rateLimitRedis as redis } from "@/lib/redis";
 
 export const globalRateLimiter = redis
   ? new Ratelimit({
@@ -24,6 +24,15 @@ export const uploadAuthRateLimiter = redis
       redis,
       limiter: Ratelimit.fixedWindow(20, "10 m"),
       prefix: "rl:upload",
+      analytics: true,
+    })
+  : undefined;
+
+export const whatsappLogRateLimiter = redis
+  ? new Ratelimit({
+      redis,
+      limiter: Ratelimit.fixedWindow(20, "10 m"),
+      prefix: "rl:wa-log",
       analytics: true,
     })
   : undefined;
@@ -126,6 +135,12 @@ export const fallbackUploadAuthRateLimiter = new SimpleRateLimiter(
   20,
   10 * 60 * 1000,
   "upload",
+);
+
+export const fallbackWhatsappLogRateLimiter = new SimpleRateLimiter(
+  20,
+  10 * 60 * 1000,
+  "wa-log",
 );
 
 export const fallbackAuthRateLimiter = new SimpleRateLimiter(

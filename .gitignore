@@ -9,6 +9,7 @@ __v0_jsx-dev-runtime.ts
 # Environment variables
 .env
 .env*.local
+.env.test
 
 # Common ignores
 node_modules
@@ -19,3 +20,7 @@ node_modules
 /prisma/seed-blogs
 /prisma/seed-admins
 /generated/prisma
+
+
+test-results/
+playwright-report/

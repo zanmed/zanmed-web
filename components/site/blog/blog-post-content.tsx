@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Phone, MessageSquare } from "lucide-react";
 import { getPublishedBlogBySlug } from "@/lib/data/blogs";
 import { SITE } from "@/lib/constants";
-import { formatDate } from "@/lib/utils";
+import { formatDate, toISOString } from "@/lib/utils";
+import { jsonLdString } from "@/lib/json-ld";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { tiptapContentClass } from "@/lib/tiptap-content-class";
 
@@ -23,8 +24,8 @@ export async function BlogPostContent({
     headline: blog.title,
     description: blog.excerpt,
     image: blog.coverImage,
-    datePublished: formatDate(blog.publishedAt || ""),
-    dateModified: formatDate(blog.updatedAt),
+    datePublished: toISOString(blog.publishedAt),
+    dateModified: toISOString(blog.updatedAt),
     author: { "@type": "Organization", name: SITE.name },
     publisher: {
       "@type": "Organization",
@@ -46,7 +47,7 @@ export async function BlogPostContent({
     <main className="bg-background font-sans text-foreground py-6 sm:py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
       />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

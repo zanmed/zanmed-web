@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/auth/require-page-access";
 import AdminPageFrame from "@/components/admin/pages/AdminPageFrame";
 import { DataTable } from "@/components/admin/data-table/data-table";
 import {
@@ -11,6 +12,7 @@ import { getAllHeroSlidesForAdmin } from "@/lib/data/hero-slides";
 export const instant = false;
 
 export default async function AdminHeroSlidesPage() {
+  await requirePageAccess({ heroSlide: ["read"] });
   const slides = await getAllHeroSlidesForAdmin();
 
   const rows: (AdminHeroSlideRow & { searchText: string })[] = slides.map(

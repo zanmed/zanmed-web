@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/auth/require-page-access";
 import { notFound } from "next/navigation";
 
 import AdminPageFrame from "@/components/admin/pages/AdminPageFrame";
@@ -15,6 +16,7 @@ export default async function EditProductPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requirePageAccess({ product: ["update"] });
   const { slug } = await params;
   const product = await getProductBySlug(slug);
 

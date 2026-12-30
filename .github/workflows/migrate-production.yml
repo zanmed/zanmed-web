@@ -1,0 +1,43 @@
+name: Migrate production database
+
+# Vercel builds and deploys your code but does NOT run Prisma migrations.
+# Run this by hand BEFORE merging a PR that adds a migration under prisma/migrations.
+# It applies only committed migrations (`migrate deploy`), never resets or seeds anything.
+#
+# Setup: GitHub → Settings → Environments → New environment "production",
+# add "Required reviewers" (yourself), and add a secret PRODUCTION_DIRECT_DATABASE_URL
+# (the direct, non-pooled Postgres URL).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production # pauses for approval
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Show pending migrations
+        run: pnpm exec prisma migrate status
+        env:
+          DIRECT_DATABASE_URL: ${{ secrets.PRODUCTION_DIRECT_DATABASE_URL }}
+        continue-on-error: true
+      - name: Apply migrations
+        run: pnpm exec prisma migrate deploy
+        env:
+          DIRECT_DATABASE_URL: ${{ secrets.PRODUCTION_DIRECT_DATABASE_URL }}

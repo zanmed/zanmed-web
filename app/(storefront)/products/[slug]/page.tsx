@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SITE } from "@/lib/constants";
+
 import { getProductBySlug, getRelatedProducts } from "@/lib/data/products";
 import {
   buildProductJsonLd,
@@ -12,6 +13,7 @@ import { PurchasePanel } from "@/components/site/product/purchase-panel";
 import { ProductInfoSections } from "@/components/site/product/product-info-sections";
 import { RelatedProducts } from "@/components/site/product/related-products";
 import BreadcrumbBasic from "@/components/site/product/breadcrumb";
+import { jsonLdString } from "@/lib/json-ld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -114,12 +116,12 @@ async function ProductContent({ params }: Props) {
       <script
         id="product-jsonld"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(productJsonLd) }}
       />
       <script
         id="breadcrumb-jsonld"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd) }}
       />
 
       <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-4 lg:px-8 font-sans">

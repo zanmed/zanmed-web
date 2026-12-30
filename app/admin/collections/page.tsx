@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/auth/require-page-access";
 import AdminPageFrame from "@/components/admin/pages/AdminPageFrame";
 import { DataTable } from "@/components/admin/data-table/data-table";
 import { getAllCollectionsForAdmin } from "@/lib/data/collections";
@@ -11,6 +12,7 @@ import { CollectionPopoverForm } from "@/components/admin/collections/collection
 export const instant = false;
 
 export default async function AdminCollectionsPage() {
+  await requirePageAccess({ collection: ["read"] });
   const collections = await getAllCollectionsForAdmin();
 
   const rows: (AdminCollectionRow & { searchText: string })[] = collections.map(
