@@ -4,7 +4,6 @@ import { requireNonProd } from "../helpers";
 const email = process.env.E2E_ADMIN_EMAIL;
 const password = process.env.E2E_ADMIN_PASSWORD;
 
-/** Wait for the post-login redirect, or fail fast with the on-page error message. */
 async function waitForLogin(page: Page) {
   const error = page.getByText(
     /Invalid email or password|Too many attempts|suspended|Couldn't reach the server/,
@@ -65,6 +64,23 @@ test.describe("admin session (staging/local only)", () => {
     await submitLogin(page);
     expect(new URL(page.url()).origin).not.toBe("https://example.org");
     expect(new URL(page.url()).pathname).toMatch(/^\/admin/);
+  });
+
+  test("dashboard search finds a product and opens its edit page", async () => {
+    await page.goto("/admin/products", { timeout: 120_000 });
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByRole("combobox").fill("patient monitor");
+    const option = page
+      .getByRole("option", { name: /Patient Monitor/i })
+      .first();
+    await expect(option).toBeVisible({ timeout: 30_000 });
+    await option.click();
+    await page.waitForURL(/\/admin\/products\/[^/]+\/edit$/, {
+      timeout: 60_000,
+    });
+    await expect(page.getByText("This page could not be found.")).toHaveCount(
+      0,
+    );
   });
 
   for (const path of [
