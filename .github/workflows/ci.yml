@@ -105,6 +105,10 @@ jobs:
 
       - name: "Database: migrate and seed"
         run: |
+          # 0_init asks for the `prisma_postgres` extension, which only exists on the managed
+          # Prisma Postgres service, not on the plain postgres image used here. Drop that one
+          # line in this CI checkout only (never committed). pg_trgm ships with postgres:16.
+          sed -i '/CREATE EXTENSION IF NOT EXISTS "prisma_postgres"/d' prisma/migrations/*/migration.sql
           pnpm exec prisma migrate deploy
           pnpm seed
           pnpm seed:admins
