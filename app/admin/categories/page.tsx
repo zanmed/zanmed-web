@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/auth/require-page-access";
 import AdminPageFrame from "@/components/admin/pages/AdminPageFrame";
 import { CategoriesTable } from "@/components/admin/categories/categories-table";
 import { CategoryPopoverForm } from "@/components/admin/categories/category-popover";
@@ -9,6 +10,7 @@ import {
 export const instant = false;
 
 export default async function AdminCategoriesPage() {
+  await requirePageAccess({ category: ["read"] });
   const [categories, topLevelCategories] = await Promise.all([
     getAllCategoriesForAdmin(),
     getTopLevelCategories(),

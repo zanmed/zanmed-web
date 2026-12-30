@@ -1,0 +1,54 @@
+name: Production smoke (read-only)
+
+# Passive checks against the live site: plain GET requests and a client-side cart click.
+# No logins, no form posts, no load. Only tests tagged @readonly are selected, and
+# playwright.config.ts refuses to run anything else against the production host.
+on:
+  schedule:
+    - cron: "0 5 * * *" # 05:00 UTC daily
+  workflow_dispatch:
+  # Vercel's GitHub integration reports deployments, so this runs right after each production deploy.
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prod-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Read-only smoke tests
+    # For deployment_status events (Vercel reports them), run only after a successful
+    # *Production* deploy, not after every preview deploy.
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: https://www.zanmedmedicalsupplies.co.ke
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/unused
+      LINK_LIMIT: "40"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run @readonly e2e tests
+        run: pnpm exec playwright test --project=e2e
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-smoke-results
+          path: test-results/
+          retention-days: 7

@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/auth/require-page-access";
 import Link from "next/link";
 import { Pencil, Plus } from "lucide-react";
 
@@ -6,8 +7,11 @@ import { DeleteIconButton } from "@/components/admin/settings/delete-icon-button
 
 import AdminPageFrame from "@/components/admin/pages/AdminPageFrame";
 import { deleteBlog } from "@/lib/actions/blog";
+
 export const instant = false;
+
 export default async function AdminBlogsPage() {
+  await requirePageAccess({ blog: ["read"] });
   const blogs = await getAllBlogsForAdmin();
 
   return (

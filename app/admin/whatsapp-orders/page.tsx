@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/auth/require-page-access";
 import AdminPageFrame from "@/components/admin/pages/AdminPageFrame";
 import { DataTable } from "@/components/admin/data-table/data-table";
 import {
@@ -10,6 +11,7 @@ import { getAllWhatsAppOrdersForAdmin } from "@/lib/data/whatsapp-orders";
 export const instant = false;
 
 export default async function AdminWhatsAppOrdersPage() {
+  await requirePageAccess({ whatsAppOrder: ["read"] });
   const orders = await getAllWhatsAppOrdersForAdmin();
 
   const rows: (AdminWhatsAppOrderRow & { searchText: string })[] = orders.map(

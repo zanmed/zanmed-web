@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/auth/require-page-access";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import AdminPageFrame from "@/components/admin/pages/AdminPageFrame";
@@ -11,6 +12,7 @@ import {
 } from "@/components/admin/products/columns";
 
 export default async function AdminProductsPage() {
+  await requirePageAccess({ product: ["read"] });
   const products = await getAllProductsForAdmin();
 
   const rows: AdminProductRow[] = products.map((product) => ({

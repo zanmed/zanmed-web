@@ -10,6 +10,7 @@ import {
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth/require-permission";
+import { allowPublicWrite } from "@/lib/rate-limit-action";
 import { productSchema } from "@/lib/validations/product";
 import { fieldErrorsFrom, linesToArray, type ActionState } from "@/lib/utils";
 
@@ -249,6 +250,14 @@ export async function deleteProduct(id: string) {
 }
 
 export async function logProductWhatsAppClick(productId: string) {
+  if (
+    typeof productId !== "string" ||
+    productId.length === 0 ||
+    productId.length > 64
+  ) {
+    return { url: null };
+  }
+
   const product = await prisma.product.findUnique({
     where: { id: productId },
     select: { id: true, slug: true, name: true, price: true },
@@ -266,7 +275,10 @@ export async function logProductWhatsAppClick(productId: string) {
         price: Number(product.price),
       });
 
+  const shouldLog = await allowPublicWrite("wa-product");
+
   after(async () => {
+    if (!shouldLog) return;
     try {
       await prisma.whatsAppOrder.create({
         data: {

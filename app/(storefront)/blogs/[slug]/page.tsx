@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getPublishedBlogBySlug } from "@/lib/data/blogs";
 import { SITE } from "@/lib/constants";
-import { formatDate } from "@/lib/utils";
+import { toISOString } from "@/lib/utils";
 import { BlogPostSkeleton } from "./blog-post-skeleton";
 import { BlogPostContent } from "@/components/site/blog/blog-post-content";
 
@@ -32,8 +32,8 @@ export async function generateMetadata({
       description,
       url,
       type: "article",
-      publishedTime: formatDate(blog.publishedAt || ""),
-      modifiedTime: formatDate(blog.updatedAt),
+      publishedTime: toISOString(blog.publishedAt),
+      modifiedTime: toISOString(blog.updatedAt),
     },
     twitter: {
       card: "summary_large_image",
