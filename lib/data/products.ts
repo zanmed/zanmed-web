@@ -91,7 +91,7 @@ function buildProductWhere(
 async function resolveCategoryIds(categorySlug?: string) {
   "use cache";
   cacheTag("categories");
-  cacheLife("hours");
+  cacheLife("days");
 
   if (!categorySlug) return undefined;
   const category = await prisma.category.findUnique({
@@ -105,7 +105,7 @@ async function resolveCategoryIds(categorySlug?: string) {
 export async function getAllProductsForAdmin() {
   "use cache";
   cacheTag("products");
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.product.findMany({
     orderBy: { createdAt: "desc" },
@@ -119,7 +119,7 @@ export async function getAllProductsForAdmin() {
 export async function getProductById(id: string) {
   "use cache";
   cacheTag("products");
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.product.findUnique({
     where: { id },
@@ -130,7 +130,7 @@ export async function getProductById(id: string) {
 export async function getProductBySlug(slug: string) {
   "use cache";
   cacheTag("products", `product-${slug}`);
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.product.findUnique({
     where: { slug },
@@ -141,7 +141,7 @@ export async function getProductBySlug(slug: string) {
 export async function getProducts(filters: ProductListFilters = {}) {
   "use cache";
   cacheTag("products");
-  cacheLife("default");
+  cacheLife("days");
 
   const { sort = "newest", page = 1, pageSize = 12, ...rest } = filters;
 
@@ -168,7 +168,7 @@ export async function getFilterableSpecs(
 ) {
   "use cache";
   cacheTag("products", "product-specs");
-  cacheLife("default");
+  cacheLife("days");
 
   const categoryIds = await resolveCategoryIds(filters.categorySlug);
 
@@ -193,7 +193,7 @@ export async function getRelatedProducts(
 ) {
   "use cache";
   cacheTag("products");
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.product.findMany({
     where: { categoryId, id: { not: excludeId }, inStock: true },
@@ -206,7 +206,7 @@ export async function getRelatedProducts(
 export async function getProductPriceBounds() {
   "use cache";
   cacheTag("products");
-  cacheLife("default");
+  cacheLife("days");
 
   const agg = await prisma.product.aggregate({
     _min: { price: true },
@@ -248,7 +248,7 @@ function hrefForSource(source: HomeSectionSource): string {
 export async function getHomePageSections() {
   "use cache";
   cacheTag("products", "home-products");
-  cacheLife("default");
+  cacheLife("days");
 
   const sections = await Promise.all(
     HOME_SECTIONS.map(async ({ source, limit, ...meta }) => ({
@@ -271,7 +271,7 @@ export async function getDealsProducts(
 ) {
   "use cache";
   cacheTag("products", "deals-products");
-  cacheLife("default");
+  cacheLife("days");
 
   const { page = 1, pageSize = 24 } = filters;
 

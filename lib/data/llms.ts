@@ -60,7 +60,7 @@ export async function getLlmsData(full = false): Promise<LlmsData> {
   "use cache";
 
   cacheTag("products", "categories", "collections", "blogs", "llms");
-  cacheLife("hours");
+  cacheLife("days");
 
   const now = new Date();
 
@@ -148,7 +148,7 @@ export async function getLlmsProduct(
   "use cache";
 
   cacheTag("products", "categories", `product:${slug}`, "llms");
-  cacheLife("hours");
+  cacheLife("days");
 
   const product = await prisma.product.findUnique({
     where: { slug },

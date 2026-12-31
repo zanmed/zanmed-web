@@ -79,7 +79,7 @@ async function safeCategoryQuery<T>(
  */
 export async function getAllCategoriesForAdmin() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("categories");
 
   return safeCategoryQuery(
@@ -112,7 +112,7 @@ export async function getAllCategoriesForAdmin() {
  */
 export async function getCategoryById(id: string): Promise<Category | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("categories");
 
   return safeCategoryQuery(
@@ -128,7 +128,7 @@ export async function getCategoryById(id: string): Promise<Category | null> {
  */
 export async function getActiveCategories(): Promise<Category[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("categories");
 
   return safeCategoryQuery(
@@ -151,7 +151,7 @@ export async function getCategoryBySlug(
 ): Promise<Category | null> {
   "use cache";
   cacheTag("categories", `category-${slug}`);
-  cacheLife("hours");
+  cacheLife("days");
 
   return safeCategoryQuery(
     "getCategoryBySlug",
@@ -172,7 +172,7 @@ export async function getCategoryBySlug(
  */
 export async function getTopLevelCategories(): Promise<Category[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("categories");
 
   return safeCategoryQuery(
@@ -193,7 +193,7 @@ export async function getTopLevelCategories(): Promise<Category[]> {
  */
 export async function getCategoryTree() {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("categories");
 
   return safeCategoryQuery(

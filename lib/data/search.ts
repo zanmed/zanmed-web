@@ -25,7 +25,7 @@ export interface SearchIndex {
 export async function getSearchIndex(): Promise<SearchIndex> {
   "use cache";
   cacheTag("products", "categories", "search-index");
-  cacheLife("default");
+  cacheLife("days");
 
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
@@ -66,7 +66,7 @@ export interface SearchScope {
 export async function getSearchScopes(): Promise<SearchScope[]> {
   "use cache";
   cacheTag("categories");
-  cacheLife("default");
+  cacheLife("days");
 
   const categories = await prisma.category.findMany({
     where: { parentId: null },
