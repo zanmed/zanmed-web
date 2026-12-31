@@ -10,7 +10,7 @@ import {
 export async function getAllCollectionsForAdmin() {
   "use cache";
   cacheTag("collections");
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.collection.findMany({
     orderBy: { name: "asc" },
@@ -23,7 +23,7 @@ export async function getCollectionById(
 ): Promise<Collection | null> {
   "use cache";
   cacheTag("collections");
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.collection.findUnique({ where: { id } });
 }
@@ -31,7 +31,7 @@ export async function getCollectionById(
 export async function getAllCollections(): Promise<Collection[]> {
   "use cache";
   cacheTag("collections");
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.collection.findMany({ orderBy: { name: "asc" } });
 }
@@ -43,7 +43,7 @@ export async function getFooterCollections({
 }): Promise<Collection[]> {
   "use cache";
   cacheTag("collections");
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.collection.findMany({ orderBy: { name: "asc" }, take: limit });
 }
@@ -53,7 +53,7 @@ export async function getCollectionBySlug(
 ): Promise<Collection | null> {
   "use cache";
   cacheTag("collections", `collection-${slug}`);
-  cacheLife("default");
+  cacheLife("days");
 
   return prisma.collection.findUnique({ where: { slug } });
 }
@@ -71,7 +71,7 @@ export async function getCollectionProductsPage(
 ) {
   "use cache";
   cacheTag("collections", "products", `collection-products-${slug}`);
-  cacheLife("default");
+  cacheLife("days");
   const where: Prisma.ProductWhereInput = {
     collections: { some: { slug } },
 

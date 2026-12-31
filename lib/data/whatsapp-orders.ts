@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 export async function getAllWhatsAppOrdersForAdmin() {
   "use cache";
   cacheTag("whatsapp-orders");
-  cacheLife("default");
+  cacheLife("minutes");
 
   return prisma.whatsAppOrder.findMany({
     orderBy: { createdAt: "desc" },
@@ -15,7 +15,7 @@ export async function getAllWhatsAppOrdersForAdmin() {
 export async function getWhatsAppOrderById(id: string) {
   "use cache";
   cacheTag("whatsapp-orders", `whatsapp-order-${id}`);
-  cacheLife("default");
+  cacheLife("minutes");
 
   return prisma.whatsAppOrder.findUnique({
     where: { id },

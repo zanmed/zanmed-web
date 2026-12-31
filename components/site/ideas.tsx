@@ -7,7 +7,7 @@ import { getPublishedBlogs } from "@/lib/data/blogs";
 export default async function IdeasBlogSection() {
   "use cache";
   cacheTag("blogs");
-  cacheLife("default");
+  cacheLife("days");
 
   const blogs = await getPublishedBlogs({ limit: 4 });
 

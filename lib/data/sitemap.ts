@@ -7,7 +7,7 @@ export type SitemapCategory = SitemapRecord & { children: SitemapRecord[] };
 export async function getProductsForSitemap(): Promise<SitemapRecord[]> {
   "use cache";
   cacheTag("products", "sitemap");
-  cacheLife("hours");
+  cacheLife("days");
 
   return prisma.product.findMany({
     select: { slug: true, name: true, updatedAt: true },
@@ -18,7 +18,7 @@ export async function getProductsForSitemap(): Promise<SitemapRecord[]> {
 export async function getCollectionsForSitemap(): Promise<SitemapRecord[]> {
   "use cache";
   cacheTag("collections", "products", "sitemap");
-  cacheLife("hours");
+  cacheLife("days");
 
   return prisma.collection.findMany({
     where: { active: true, products: { some: {} } },
@@ -30,7 +30,7 @@ export async function getCollectionsForSitemap(): Promise<SitemapRecord[]> {
 export async function getCategoryTreeForSitemap(): Promise<SitemapCategory[]> {
   "use cache";
   cacheTag("categories", "products", "sitemap");
-  cacheLife("hours");
+  cacheLife("days");
 
   return prisma.category.findMany({
     where: {
@@ -58,7 +58,7 @@ export async function getCategoryTreeForSitemap(): Promise<SitemapCategory[]> {
 export async function getPublishedBlogsForSitemap(): Promise<SitemapRecord[]> {
   "use cache";
   cacheTag("blogs", "sitemap");
-  cacheLife("hours");
+  cacheLife("days");
 
   const blogs = await prisma.blog.findMany({
     where: { status: "PUBLISHED" },
